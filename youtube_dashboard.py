@@ -1,4 +1,6 @@
 
+import os
+
 import streamlit as st
 import pandas as pd
 import requests
@@ -10,7 +12,18 @@ st.set_page_config(page_title="YouTube Data Dashboard", page_icon="📺", layout
 
 # --- UI Sidebar ---
 st.sidebar.header("Configuration")
-api_key = st.sidebar.text_input("YouTube API Key", type="password")
+# API key is never hardcoded: it comes from the YOUTUBE_API_KEY
+# environment variable / Streamlit secrets, or the sidebar password field.
+_default_key = os.environ.get("YOUTUBE_API_KEY", "")
+if not _default_key:
+    try:
+        _default_key = st.secrets.get("YOUTUBE_API_KEY", "")
+    except Exception:
+        _default_key = ""
+api_key = st.sidebar.text_input(
+    "YouTube API Key", type="password", value=_default_key,
+    help="Get a free key from Google Cloud Console (YouTube Data API v3). "
+         "Your key stays in your session and is never stored.")
 channel_id = st.sidebar.text_input("YouTube Channel ID", help="e.g., UC_x5XG1OV2P6uZZ5FSM9Ttw (Google Developers)")
 
 # --- HELPER FUNCTIONS ---
